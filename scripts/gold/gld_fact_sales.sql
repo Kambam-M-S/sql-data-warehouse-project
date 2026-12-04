@@ -18,7 +18,7 @@ Data Integration Validation:
 
     Joins fact table (GLD_FACT_SALES) with customers and products.
 
-    Identifies missing foreign key mappings using WHERE C.CUSTOMER_KEY IS NULL
+    Identifies missing foreign key mappings using WHERE C.CUSTOMER_KEY IS NULL OR P.PRODUCT_KEY IS NULL
 -------------------------------------------------------------------------------------------
 Check for NULL Keys in Joins If CUSTOMER_KEY or PRODUCT_KEY are NULL, ensure:
 
@@ -78,4 +78,4 @@ LEFT JOIN GLD_DIM_CUSTOMERS C
 ON S.CUSTOMER_KEY = C.CUSTOMER_KEY
 LEFT JOIN GLD_DIM_PRODUCTS P
 ON S.PRODUCT_KEY = P.PRODUCT_KEY
-WHERE C.CUSTOMER_KEY IS NULL;
+WHERE C.CUSTOMER_KEY IS NULL OR P.PRODUCT_KEY IS NULL;

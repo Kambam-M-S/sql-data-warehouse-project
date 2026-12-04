@@ -23,7 +23,9 @@ Transfers all category records directly without modification.
 
 use datawarehouse;
 
-CALL LOAD_SILVER();       #IF NEED TO CALL PROCEDURE WITH PARAMETERS "LOAD_SILVER(VAR1,VAR2,@OUTPUT) --> SELECT @OUTPUT" 
+ 
+
+DROP PROCEDURE IF EXISTS LOAD_SILVER;
 
 DELIMITER //
 CREATE PROCEDURE LOAD_SILVER() # IF ATTRIBUTES ARE THE USE (IN VAR1 DATATYPE, IN VAR2 DATATYPE, IN VARN DATAYPE, OUT VAR DATAYPE)
@@ -147,7 +149,7 @@ then sls_quantity * abs(sls_price)
 else sls_sales
 end as sls_sales,
 sls_quantity,
-case when sls_price is null or sls_price <= 0 then sls_sales / ifnull(sls_quantity,0)
+case when sls_price is null or sls_price <= 0 then sls_sales / nullif(sls_quantity,0)
 else sls_price
 end as sls_price
 from bnz_crm_sales;
@@ -173,8 +175,8 @@ end as cid,
 case when bdate > now() then null
 else bdate
 end as bdate,
-case when upper(trim(gen)) in ('F','Female') then 'Female' 
-when upper(trim(gen)) in ('M','Male') then 'Male'
+case when upper(trim(gen)) in ('F','FEMALE') then 'Female' 
+when upper(trim(gen)) in ('M','MALE') then 'Male'
 else 'n/a'
 end as gen
 from bnz_erp_cust;
@@ -196,7 +198,7 @@ concat(substring(cid,1,2) , substring(cid,4,length(cid))) as cid,
 case when upper(trim(cntry)) = 'DE' then 'Germany'
 when upper(trim(cntry)) in ('US','USA') then 'United States'
 when cntry is null  or upper(trim(cntry)) = '' then 'n/a'
-else cntry
+else trim(cntry)
 end as cntry
 from bnz_erp_loc;
 
@@ -222,3 +224,4 @@ SET total_time = TIMESTAMPDIFF(second, batch_start_time, batch_end_time);
 END //
 
 DELIMITER ;
+CALL LOAD_SILVER();       #IF NEED TO CALL PROCEDURE WITH PARAMETERS "LOAD_SILVER(VAR1,VAR2,@OUTPUT) --> SELECT @OUTPUT"
